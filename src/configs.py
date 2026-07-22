@@ -1,7 +1,7 @@
 import argparse
 import logging
 from logging.handlers import RotatingFileHandler
-from constants import DT_FORMAT, LOG_FORMAT, BASE_DIR
+from .constants import DT_FORMAT, LOG_FORMAT, BASE_DIR
 
 
 def configure_argument_parser(available_modes):

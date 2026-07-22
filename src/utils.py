@@ -3,7 +3,7 @@ import logging
 from bs4 import BeautifulSoup
 from requests import RequestException
 
-from exceptions import ParserFindTagException
+from .exceptions import ParserFindTagException
 
 TAG_NOT_FOUND = 'Не найден тег {tag} {attrs}'
 BROKEN_URL = 'Возникла ошибка при загрузке страницы "{url}"'

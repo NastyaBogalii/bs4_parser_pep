@@ -1,4 +1,3 @@
-from collections import defaultdict
 import logging
 import re
 from urllib.parse import urljoin
@@ -7,12 +6,13 @@ import requests_cache
 from bs4 import BeautifulSoup
 from tqdm import tqdm
 
-from configs import configure_argument_parser, configure_logging
-from constants import (
+from .configs import configure_argument_parser, configure_logging
+from .constants import (
     BASE_DIR, MAIN_DOC_URL, PEP_URL, EXPECTED_STATUS
     )
-from outputs import control_output
-from utils import  get_response, find_tag
+from .exceptions import ParserFindTagException
+from .outputs import control_output
+from .utils import find_tag, get_soup
 
 
 def whats_new(session):
@@ -52,7 +52,7 @@ def latest_versions(session):
             a_tags = ul.find_all('a')
             break
         else:
-            raise Exception('Ничего не нашлось')
+            raise ParserFindTagException('Ничего не нашлось')
     results = []
     pattern = r'Python (?P<version>\d\.\d+) \((?P<status>.*)\)'
     for a_tag in a_tags:
@@ -88,53 +88,47 @@ def download(session):
 
 
 def pep(session):
-    """Парсер информации из статей о нововведениях в Python."""
-    response = get_response(session, PEP_URL)
-    if response is None:
-        return None
+    """Парсинг документов PEP."""
+    soup = get_soup(session, PEP_URL)
 
-    soup = BeautifulSoup(response.text, features='lxml')
-    pep_table = find_tag(soup, 'section', attrs={'id': 'numerical-index'})
-    pep_table_data = find_tag(pep_table, 'tbody')
-    pep_tags = pep_table_data.find_all('tr')
-    errors = []
-    result = [('Статус', 'Количество')]
-    status_sum = defaultdict(int)
-    error_messages = []
+    section_tag = find_tag(soup, 'section', attrs={'id': 'index-by-category'})
+    all_tbody_tags = section_tag.find_all('tbody')
 
-    for pep_tag in tqdm(pep_tags):
-        pep_abbr = find_tag(pep_tag, 'abbr')
-        preview_status = pep_abbr.text[1:]
-        href = find_tag(pep_tag, 'a')['href']
-        pep_link = urljoin(PEP_URL, href)
-        response = get_response(session, pep_link)
-        if response is None:
-            continue
-        soup = BeautifulSoup(response.text, features='lxml')
-        description = find_tag(
-            soup, 'dl', attrs={'class': 'rfc2822 field-list simple'})
-        td = description.find(string='Status')
-        status = td.find_parent().find_next_sibling().text
+    tr_tags = []
+    for tbody in all_tbody_tags:
+        tr_tags.extend(tbody.find_all('tr'))
 
-        try:
-            if status not in EXPECTED_STATUS[preview_status]:
-                errors.append((pep_link, preview_status, status))
-                error_message = (f'Несовпадающие статусы:\n'
-                                 f'Статус в карточке: {status}\n'
-                                 f'Ожидаемые статусы:'
-                                 f' {EXPECTED_STATUS[preview_status]}')
-                error_messages.append(error_message)
-        except KeyError:
-            logging.error('Непредвиденный код статуса: '
-                          f'{preview_status}')
+    status_sum = {}
+    total_peps = 0
 
-        status_sum[status] += 1
+    results = [('Статус', 'Количество')]
 
-    logging.warning('\n'.join(error_messages))
-
-    result.extend(status_sum.items())
-    result.append(('Total', sum(status_sum.values())))
-    return result
+    for n in tqdm(tr_tags):
+        total_peps += 1
+        data = list(find_tag(n, 'abbr').text)
+        preview_status = data[1:][0] if len(data) > 1 else ''
+        url = urljoin(PEP_URL, find_tag(n, 'a', attrs={
+            'class': 'pep reference internal'})['href'])
+        soup = get_soup(session, url)
+        table_info = find_tag(soup, 'dl',
+                              attrs={'class': 'rfc2822 field-list simple'})
+        status_pep_page = table_info.find(
+            string='Status').parent.find_next_sibling('dd').string
+        if status_pep_page in status_sum:
+            status_sum[status_pep_page] += 1
+        if status_pep_page not in status_sum:
+            status_sum[status_pep_page] = 1
+        if status_pep_page not in EXPECTED_STATUS[preview_status]:
+            error_message = (f'Несовпадающие статусы:\n'
+                             f'{url}\n'
+                             f'Статус в карточке: {status_pep_page}\n'
+                             f'Ожидаемые статусы: '
+                             f'{EXPECTED_STATUS[preview_status]}')
+            logging.warning(error_message)
+    for status in status_sum:
+        results.append((status, status_sum[status]))
+    results.append(('Total', total_peps))
+    return results
 
 MODE_TO_FUNCTION = {
     'whats-new': whats_new,
