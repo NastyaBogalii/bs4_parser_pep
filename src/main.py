@@ -15,9 +15,8 @@ from outputs import control_output
 from utils import  get_response, find_tag
 
 
-def whats_new():
+def whats_new(session):
     whats_new_url = urljoin(MAIN_DOC_URL, 'whatsnew/')
-    session = requests_cache.CachedSession()
     response = session.get(whats_new_url)
     response.encoding = 'utf-8'
     soup = BeautifulSoup(response.text, features='lxml')
@@ -26,7 +25,7 @@ def whats_new():
     sections_by_python = div_with_ul.find_all(
         'li', attrs={'class': 'toctree-l1'})
 
-    results = []
+    results = [('Ссылка на статью', 'Заголовок', 'Редактор, автор')]
     for section in tqdm(sections_by_python):
         version_a_tag = section.find('a')
         version_link = urljoin(whats_new_url, version_a_tag['href'])
@@ -39,12 +38,10 @@ def whats_new():
         results.append(
             (version_link, h1.text, dl_text)
         )
-    for row in results:
-        print(*row)
+    return results
 
 
-def latest_versions():
-    session = requests_cache.CachedSession()
+def latest_versions(session):
     response = session.get(MAIN_DOC_URL)
     response.encoding = 'utf-8'
     soup = BeautifulSoup(response.text, features='lxml')
@@ -68,13 +65,11 @@ def latest_versions():
         results.append(
             (link, version, status)
         )
-    for row in results:
-        print(*row)
+    return results
 
 
-def download():
+def download(session):
     downloads_url = urljoin(MAIN_DOC_URL, 'download.html')
-    session = requests_cache.CachedSession()
     response = session.get(downloads_url)
     response.encoding = 'utf-8'
     soup = BeautifulSoup(response.text, features='lxml')
