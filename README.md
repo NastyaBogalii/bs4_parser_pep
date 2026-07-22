@@ -43,28 +43,6 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Примеры команд
-
-- Выведет справку по использованию
-```
-python main.py pep -h
-```
-
-- Создаст csv файл с таблицей из двух колонок: «Статус» и «Количество»:
-```
-python main.py pep -o file
-```
-
-- Выводит таблицу prettytable с тремя колонками: "Ссылка на документацию", "Версия", "Статус":
-```
-python main.py latest-versions -o pretty 
-```
-
-- Выводит ссылки в консоль на нововведения в python:
-```
-python main.py whats-new
-```
-
 ## Автор
 
 * **ФИО:** Богалий Анастасия Валентиновна

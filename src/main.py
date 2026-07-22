@@ -52,7 +52,7 @@ def latest_versions(session):
             break
         else:
             raise ParserFindTagException('Ничего не нашлось')
-    results = []
+    results = [('Ссылка на документацию', 'Версия', 'Статус')]
     pattern = r'Python (?P<version>\d\.\d+) \((?P<status>.*)\)'
     for a_tag in a_tags:
         link = a_tag['href']
