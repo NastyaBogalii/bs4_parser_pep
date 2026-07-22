@@ -34,6 +34,7 @@ def find_tag(soup, tag, attrs=None):
         )
     return searched_tag
 
+
 def get_soup(session, url):
     response = get_response(session, url)
     soup = BeautifulSoup(response.text, features='lxml')

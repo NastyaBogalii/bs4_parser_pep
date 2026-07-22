@@ -24,7 +24,6 @@ def whats_new(session):
     div_with_ul = main_div.find('div', attrs={'class': 'toctree-wrapper'})
     sections_by_python = div_with_ul.find_all(
         'li', attrs={'class': 'toctree-l1'})
-
     results = [('Ссылка на статью', 'Заголовок', 'Редактор, автор')]
     for section in tqdm(sections_by_python):
         version_a_tag = section.find('a')
@@ -73,12 +72,14 @@ def download(session):
     response = session.get(downloads_url)
     response.encoding = 'utf-8'
     soup = BeautifulSoup(response.text, features='lxml')
+
     main_tag = soup.find('div', {'role': 'main'})
     table_tag = main_tag.find('table', {'class': 'docutils'})
     plain_text = table_tag.find('a', {'href': re.compile(r'.+text\.zip$')})
     plain_text_link = plain_text['href']
     archive_url = urljoin(downloads_url, plain_text_link)
     filename = archive_url.split('/')[-1]
+
     downloads_dir = BASE_DIR / 'downloads'
     downloads_dir.mkdir(exist_ok=True)
     archive_path = downloads_dir / filename
@@ -130,12 +131,14 @@ def pep(session):
     results.append(('Total', total_peps))
     return results
 
+
 MODE_TO_FUNCTION = {
     'whats-new': whats_new,
     'latest-versions': latest_versions,
     'download': download,
     'pep': pep,
 }
+
 
 def main():
     configure_logging()
