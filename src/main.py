@@ -49,30 +49,32 @@ def whats_new(session):
     warnings_buffer = []
     errors_buffer = []
 
-    for a_tag in tqdm(a_tags, desc='Обработка версий'):
-        if not a_tag or 'href' not in a_tag.attrs:
-            warnings_buffer.append(SECTION_NO_A_TAG.format(section=str(a_tag)))
+    for a_tag in tqdm(a_tags, desc="Обработка версий"):
+        if not a_tag or "href" not in a_tag.attrs:
+            warnings_buffer.append(SECTION_NO_A_TAG.format(str(a_tag)))
+            continue
 
         version_link = urljoin(whats_new_url, a_tag["href"])
 
         try:
             page_soup = get_soup(session, version_link)
-            h1 = find_tag(page_soup, 'h1')
-            dl = find_tag(page_soup, 'dl')
-            dl_text = dl.get_text(separator=' ', strip=True)
+            h1 = find_tag(page_soup, "h1")
+            dl = find_tag(page_soup, "dl")
+            dl_text = dl.get_text(separator=" ", strip=True)
 
             results.append((
                 version_link,
                 h1.get_text(strip=True),
-                dl_text
+                dl_text,
             ))
         except ConnectionError as e:
             errors_buffer.append(
-                PAGE_LOAD_FAILED.format(url=version_link, error=e))
+                PAGE_LOAD_FAILED.format(url=version_link, error=e)
+            )
         except ParserFindTagException as e:
             warnings_buffer.append(
-                TAGS_NOT_FOUND_ON_PAGE.format(url=version_link, error=e))
-
+                TAGS_NOT_FOUND_ON_PAGE.format(url=version_link, error=e)
+            )
     for msg in warnings_buffer:
         logging.warning(msg)
     for msg in errors_buffer:
@@ -143,49 +145,36 @@ def pep(session):
     """Парсер информации из списка PEP и подсчёт статусов."""
     soup = get_soup(session, PEP_URL)
 
-    pep_table = find_tag(soup, 'section', attrs={'id': 'numerical-index'})
-    pep_table_data = find_tag(pep_table, 'tbody')
-    pep_tags = pep_table_data.find_all('tr')
+    pep_table = find_tag(soup, "section", attrs={"id": "numerical-index"})
+    pep_table_data = find_tag(pep_table, "tbody")
+    pep_tags = pep_table_data.find_all("tr")
 
     status_sum = defaultdict(int)
     error_messages = []
 
-    for pep_tag in tqdm(pep_tags, desc='Обработка PEP'):
+    for pep_tag in tqdm(pep_tags, desc="Обработка PEP"):
+        a_tag = find_tag(pep_tag, "a")
+        href = a_tag["href"]
+        pep_link = urljoin(PEP_URL, href)
+
         try:
-            a_tag = find_tag(pep_tag, 'a')
-            href = a_tag['href']
-            pep_link = urljoin(PEP_URL, href)
             soup_pep = get_soup(session, pep_link)
         except ConnectionError as e:
             error_messages.append(
-                f'Не удалось загрузить страницу PEP: {pep_link}\nОшибка: {e}')
-        except ParserFindTagException as e:
-            error_messages.append(
-                f'Ошибка парсинга списка PEP (не найден тег): {pep_link}\n{e}')
+                f"Не удалось загрузить страницу PEP: {pep_link}\nОшибка: {e}"
+            )
 
         try:
             description = find_tag(
-                soup_pep, 'dl', attrs={'class': 'rfc2822 field-list simple'}
+                soup_pep, "dl", attrs={"class": "rfc2822 field-list simple"}
             )
-            td = description.find(string='Status')
-            if td is None:
-                raise StructureError('Не найдено поле "Status" в карточке PEP')
-
-            status = (
-                td.find_parent()
-                .find_next_sibling()
-                .text.strip()
-            )
-        except StructureError as e:
+            td = description.find(string="Status")
+            status = td.find_parent().find_next_sibling().text.strip()
+        except (ParserFindTagException, AttributeError) as e:
             error_messages.append(
-                f'Ошибка парсинга PEP (не найден статус): {pep_link}\n{e}'
+                f"Не удалось извлечь статус на странице: {pep_link}\nОшибка: {e}"
             )
-        except Exception as e:
-            error_messages.append(
-                'Неизвестная ошибка при извлечении статуса PEP: '
-                f'{pep_link}\n{e}'
-            )
-
+            continue
         status_sum[status] += 1
 
     if error_messages:
