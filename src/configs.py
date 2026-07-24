@@ -1,7 +1,9 @@
 import argparse
 import logging
 from logging.handlers import RotatingFileHandler
-from .constants import DT_FORMAT, LOG_FORMAT, BASE_DIR
+
+from .constants import (DT_FORMAT, LOG_DIR, LOG_FORMAT, OUTPUT_FILE,
+                        OUTPUT_PRETTY, LOG_FILE)
 
 
 def configure_argument_parser(available_modes):
@@ -20,16 +22,16 @@ def configure_argument_parser(available_modes):
     parser.add_argument(
         '-o',
         '--output',
-        choices=('pretty', 'file'),
+        choices=(OUTPUT_PRETTY, OUTPUT_FILE),
         help='Дополнительные способы вывода данных'
     )
     return parser
 
 
 def configure_logging():
-    log_dir = BASE_DIR / 'logs'
+    log_dir = LOG_DIR
     log_dir.mkdir(exist_ok=True)
-    log_file = log_dir / 'parser.log'
+    log_file = LOG_FILE
     rotating_handler = RotatingFileHandler(
         log_file, maxBytes=10 ** 6, backupCount=5, encoding='utf-8'
     )

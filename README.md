@@ -20,7 +20,7 @@
 
 1. Клонируйте репозиторий и перейдите в директорию:
 ```
-git@github.com:NastyaBogalii/bs4_parser_pep.git
+git clone git@github.com:NastyaBogalii/bs4_parser_pep.git
 cd bs4_parser_pep
 ```
 
@@ -41,6 +41,27 @@ venv\Scripts\activate             # Windows
 ```
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+## Примеры команд
+
+- Выведет справку по использованию.
+```
+python -m src.main -h
+```
+
+- Очищает кэш, парсит версии и показывает результат таблицей.
+```
+python -m src.main latest-versions --output pretty --clear-cache
+```
+
+- Сохраняет результаты в CSV-файл вида whats-new_YYYY-MM-DD_HH-MM-SS.csv в папке results/.
+```
+python -m src.main whats-new --output file
+```
+
+- Выводит строки простым списком (каждое поле через пробел). Это поведение по умолчанию, но можно указать явно.
+```
+python -m src.main latest-versions --output default
 ```
 
 ## Автор
