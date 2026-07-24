@@ -11,8 +11,9 @@ def get_response(session, url, encoding='utf-8'):
         response = session.get(url)
         response.encoding = encoding
         return response
-    except RequestException:
-        raise ConnectionError(BROKEN_URL)
+    except RequestException as e:
+        message = BROKEN_URL.format(url=url, error=str(e))
+        raise ConnectionError(message) from e
 
 
 def find_tag(soup, tag, attrs=None):
