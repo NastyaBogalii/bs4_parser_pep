@@ -3,4 +3,4 @@ class ParserFindTagException(Exception):
 
 
 class StructureError(Exception):
-    """Структура страницы не соответствует ожидаемой."""
+    """Структура не соответствует ожидаемой."""

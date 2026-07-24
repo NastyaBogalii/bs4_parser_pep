@@ -67,9 +67,11 @@ def whats_new(session):
                 dl_text
             ))
         except ConnectionError as e:
-            errors_buffer.append(PAGE_LOAD_FAILED.format(url=version_link, error=e))
+            errors_buffer.append(
+                PAGE_LOAD_FAILED.format(url=version_link, error=e))
         except ParserFindTagException as e:
-            warnings_buffer.append(TAGS_NOT_FOUND_ON_PAGE.format(url=version_link, error=e))
+            warnings_buffer.append(
+                TAGS_NOT_FOUND_ON_PAGE.format(url=version_link, error=e))
 
     for msg in warnings_buffer:
         logging.warning(msg)
@@ -153,35 +155,37 @@ def pep(session):
             a_tag = find_tag(pep_tag, 'a')
             href = a_tag['href']
             pep_link = urljoin(PEP_URL, href)
+            soup_pep = get_soup(session, pep_link)
+        except ConnectionError as e:
+            error_messages.append(
+                f'Не удалось загрузить страницу PEP: {pep_link}\nОшибка: {e}')
+        except ParserFindTagException as e:
+            error_messages.append(
+                f'Ошибка парсинга списка PEP (не найден тег): {pep_link}\n{e}')
 
-            try:
-                soup_pep = get_soup(session, pep_link)
-            except ConnectionError as e:
-                error_messages.append(f'Не удалось загрузить страницу PEP: {pep_link}\nОшибка: {e}')
-                continue
-
+        try:
             description = find_tag(
                 soup_pep, 'dl', attrs={'class': 'rfc2822 field-list simple'}
             )
             td = description.find(string='Status')
             if td is None:
-                raise ParserFindTagException('Не найдено поле "Status" в карточке PEP')
+                raise StructureError('Не найдено поле "Status" в карточке PEP')
 
             status = (
                 td.find_parent()
                 .find_next_sibling()
                 .text.strip()
             )
-            status_sum[status] += 1
-
-        except ParserFindTagException as e:
+        except StructureError as e:
             error_messages.append(
-                f'Ошибка парсинга PEP (не найден тег): {pep_link}\n{e}'
+                f'Ошибка парсинга PEP (не найден статус): {pep_link}\n{e}'
             )
         except Exception as e:
             error_messages.append(
-                f'Неизвестная ошибка при обработке PEP: {pep_link}\n{e}'
+                f'Неизвестная ошибка при извлечении статуса PEP: {pep_link}\n{e}'
             )
+
+        status_sum[status] += 1
 
     if error_messages:
         logging.warning('\n'.join(error_messages))
@@ -191,7 +195,7 @@ def pep(session):
     return [
         ('Статус', 'Количество'),
         *((status, count) for status, count in status_sum.items()),
-        ('Всего PEP', total_peps),
+        ('Всего', total_peps),
     ]
 
 
