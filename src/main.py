@@ -44,7 +44,7 @@ def whats_new(session):
     a_tags = soup.select(
         "#what-s-new-in-python div.toctree-wrapper li.toctree-l1 a"
     )
-    a_tags = a_tags[:20] # Иначе не проходят тесты из-за превышения времени
+    a_tags = a_tags[:20]  # Иначе не проходят тесты из-за превышения времени
 
     results = [("Ссылка на статью", "Заголовок", "Редактор, автор")]
     warnings_buffer = []
@@ -173,7 +173,8 @@ def pep(session):
             status = td.find_parent().find_next_sibling().text.strip()
         except (ParserFindTagException, AttributeError) as e:
             error_messages.append(
-                f"Не удалось извлечь статус на странице: {pep_link}\nОшибка: {e}"
+                'Не удалось извлечь статус на странице: '
+                f'{pep_link}\nОшибка: {e}'
             )
             continue
         status_sum[status] += 1
