@@ -7,7 +7,7 @@ import requests_cache
 from tqdm import tqdm
 
 from .configs import configure_argument_parser, configure_logging
-from .constants import (BASE_DIR, DIR_NAME_DOWNLOADS, EXPECTED_STATUS,
+from .constants import (BASE_DIR, DIR_NAME_DOWNLOADS,
                         MAIN_DOC_URL, PEP_URL, TAG_NOT_FOUND)
 from .exceptions import ParserFindTagException, StructureError
 from .outputs import control_output
@@ -182,7 +182,8 @@ def pep(session):
             )
         except Exception as e:
             error_messages.append(
-                f'Неизвестная ошибка при извлечении статуса PEP: {pep_link}\n{e}'
+                'Неизвестная ошибка при извлечении статуса PEP: '
+                f'{pep_link}\n{e}'
             )
 
         status_sum[status] += 1
