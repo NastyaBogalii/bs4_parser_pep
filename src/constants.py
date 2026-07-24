@@ -5,7 +5,7 @@ PEP_URL = 'https://peps.python.org/'
 
 LOG_FORMAT = '%(asctime)s - [%(levelname)s] - %(message)s'
 DT_FORMAT = '%d.%m.%Y %H:%M:%S'
-DATETIME_FORMAT = '%Y-%m-%d_%H-%M-%S' 
+DATETIME_FORMAT = '%Y-%m-%d_%H-%M-%S'
 
 OUTPUT_PRETTY = 'pretty'
 OUTPUT_FILE = 'file'
@@ -17,9 +17,10 @@ BASE_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = BASE_DIR / DIR_NAME_RESULTS
 LOG_DIR = BASE_DIR / DIR_NAME_LOGS
 DOWNLOADS_DIR = BASE_DIR / DIR_NAME_DOWNLOADS
-LOG_FILE = LOG_DIR/ 'parser.log'
+LOG_FILE = LOG_DIR / 'parser.log'
 
 TAG_NOT_FOUND = 'Не найден тег {tag} {attrs}'
+BROKEN_URL = 'Возникла ошибка при загрузке страницы "{url}"'
 
 
 EXPECTED_STATUS = {

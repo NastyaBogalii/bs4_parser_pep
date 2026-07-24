@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 from requests import RequestException
 
-from .constants import TAG_NOT_FOUND
+from .constants import TAG_NOT_FOUND, BROKEN_URL
 from .exceptions import ParserFindTagException
 
 
@@ -11,8 +11,8 @@ def get_response(session, url, encoding='utf-8'):
         response = session.get(url)
         response.encoding = encoding
         return response
-    except RequestException as e:
-        raise ConnectionError(f'Возникла ошибка при загрузке страницы {url}')
+    except RequestException:
+        raise ConnectionError(BROKEN_URL)
 
 
 def find_tag(soup, tag, attrs=None):
@@ -22,7 +22,8 @@ def find_tag(soup, tag, attrs=None):
 
     if searched_tag is None:
         display_attrs = 'None' if attrs is None else str(attrs)
-        raise ParserFindTagException(TAG_NOT_FOUND.format(tag=tag, attrs=display_attrs))
+        raise ParserFindTagException(
+            TAG_NOT_FOUND.format(tag=tag, attrs=display_attrs))
 
     return searched_tag
 

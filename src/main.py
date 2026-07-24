@@ -1,18 +1,18 @@
-from collections import defaultdict
 import logging
 import re
+from collections import defaultdict
 from urllib.parse import urljoin
 
 import requests_cache
 from tqdm import tqdm
 
 from .configs import configure_argument_parser, configure_logging
-from .constants import (
-    BASE_DIR, DIR_NAME_DOWNLOADS, EXPECTED_STATUS, MAIN_DOC_URL, PEP_URL,
-    TAG_NOT_FOUND)
+from .constants import (BASE_DIR, DIR_NAME_DOWNLOADS, EXPECTED_STATUS,
+                        MAIN_DOC_URL, PEP_URL, TAG_NOT_FOUND)
 from .exceptions import ParserFindTagException
 from .outputs import control_output
 from .utils import find_tag, get_soup
+
 
 MSG_PARSER_STARTED = 'Парсер запущен!'
 MSG_ARGS_LOGGED = 'Аргументы командной строки: {}'
@@ -21,20 +21,27 @@ MSG_EXECUTION_ERROR = 'Ошибка при выполнении.'
 MSG_UNEXPECTED_STATUS = 'Непредвиденный код статуса: {}'
 MSG_STATUS_MISMATCH_HEADER = 'Несовпадающие статусы:\n'
 
-MSG_WHATS_NEW_NO_SECTIONS = 'Не найдены секции «What\'s New» по селектору.'
-MSG_SECTION_NO_A_TAG = 'В секции не найден корректный тег <a> с href. Пропускаем секцию: {}'
-MSG_PAGE_LOAD_FAILED = 'Не удалось загрузить страницу: {}. Ошибка: {}'
-MSG_TAGS_NOT_FOUND_ON_PAGE = 'На странице {} не найдены необходимые теги. Ошибка: {}'
+MSG_WHATS_NEW_NO_SECTIONS = (
+    'Не найдены секции «What\'s New» по селектору.')
+MSG_SECTION_NO_A_TAG = (
+    'В секции не найден корректный тег <a> с href. Пропускаем секцию: {}')
+MSG_PAGE_LOAD_FAILED = (
+    'Не удалось загрузить страницу: {}. Ошибка: {}')
+MSG_TAGS_NOT_FOUND_ON_PAGE = (
+    'На странице {} не найдены необходимые теги. Ошибка: {}')
 
-MSG_SIDEBAR_NOT_FOUND = 'Не найден блок sidebar с классом sphinxsidebarwrapper'
-MSG_ALL_VERSIONS_UL_NOT_FOUND = 'Не найден список версий (ul с текстом "All versions")'
+MSG_SIDEBAR_NOT_FOUND = (
+    'Не найден блок sidebar с классом sphinxsidebarwrapper')
+MSG_ALL_VERSIONS_UL_NOT_FOUND = (
+    'Не найден список версий (ul с текстом "All versions")')
 
 
 def whats_new(session):
     """Парсер информации из статей о нововведениях в Python."""
     whats_new_url = urljoin(MAIN_DOC_URL, "whatsnew/")
     soup = get_soup(session, whats_new_url)
-    sections_by_python = soup.select("#what-s-new-in-python div.toctree-wrapper li.toctree-l1")
+    sections_by_python = soup.select(
+        "#what-s-new-in-python div.toctree-wrapper li.toctree-l1")
 
     if not sections_by_python:
         logging.warning(MSG_WHATS_NEW_NO_SECTIONS)
@@ -116,7 +123,8 @@ def download(session):
 
     if link_tag is None or not link_tag.has_attr('href'):
         raise ParserFindTagException(
-            TAG_NOT_FOUND.format(tag='a[href$="text.zip"]', attrs='table.docutils'))
+            TAG_NOT_FOUND.format(
+                tag='a[href$="text.zip"]', attrs='table.docutils'))
 
     plain_text_link = link_tag['href']
     archive_url = urljoin(downloads_url, plain_text_link)

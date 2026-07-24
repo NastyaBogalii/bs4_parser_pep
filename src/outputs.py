@@ -27,9 +27,6 @@ def default_output(results, _cli_args=None):
 
 def pretty_output(results, _cli_args=None):
     """Вывод результатов в формате PrettyTable"""
-    if not results:
-        return
-
     table = PrettyTable()
     table.field_names = results[0]
     table.align = 'l'
