@@ -12,8 +12,8 @@ def get_response(session, url, encoding='utf-8'):
         response.encoding = encoding
         return response
     except RequestException as e:
-        message = BROKEN_URL.format(url=url, error=str(e))
-        raise ConnectionError(message) from e
+        raise ConnectionError(
+            BROKEN_URL.format(url=url, error=str(e))) from e
 
 
 def find_tag(soup, tag, attrs=None):
@@ -31,5 +31,4 @@ def find_tag(soup, tag, attrs=None):
 
 def get_soup(session, url, parser='lxml'):
     """Получение BeautifulSoup-объекта из URL."""
-    response = get_response(session, url)
-    return BeautifulSoup(response.text, features=parser)
+    return BeautifulSoup(get_response(session, url).text, features=parser)

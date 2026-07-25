@@ -34,6 +34,10 @@ SIDEBAR_NOT_FOUND = (
     'Не найден блок sidebar с классом sphinxsidebarwrapper')
 ALL_VERSIONS_UL_NOT_FOUND = (
     'Не найден список версий (ul с текстом "All versions")')
+PEP_PAGE_LOAD_ERROR = (
+    'Не удалось загрузить страницу PEP: {url}\nОшибка: {error}')
+PEP_STATUS_EXTRACTION_ERROR = (
+    'Не удалось извлечь статус на странице: {url}\nОшибка: {error}')
 
 
 def whats_new(session):
@@ -42,9 +46,8 @@ def whats_new(session):
     soup = get_soup(session, whats_new_url)
 
     a_tags = soup.select(
-        "#what-s-new-in-python div.toctree-wrapper li.toctree-l1 a"
+        "#what-s-new-in-python > div.toctree-wrapper > ul > li.toctree-l1 > a"
     )
-    a_tags = a_tags[:20]  # Иначе не проходят тесты из-за превышения времени
 
     results = [("Ссылка на статью", "Заголовок", "Редактор, автор")]
     warnings_buffer = []
@@ -93,14 +96,12 @@ def latest_versions(session):
 
     ul_tags = sidebar.find_all('ul')
 
-    found_ul = None
     for ul in ul_tags:
         if 'All versions' in ul.text:
             found_ul = ul
             break
-
-    if found_ul is None:
-        raise StructureError(ALL_VERSIONS_UL_NOT_FOUND)
+        else:
+            raise StructureError(ALL_VERSIONS_UL_NOT_FOUND)
 
     a_tags = found_ul.find_all('a')
 
@@ -160,34 +161,32 @@ def pep(session):
 
         try:
             soup_pep = get_soup(session, pep_link)
-        except ConnectionError as e:
-            error_messages.append(
-                f"Не удалось загрузить страницу PEP: {pep_link}\nОшибка: {e}"
-            )
 
-        try:
             description = find_tag(
                 soup_pep, "dl", attrs={"class": "rfc2822 field-list simple"}
             )
             td = description.find(string="Status")
             status = td.find_parent().find_next_sibling().text.strip()
+
+            status_sum[status] += 1
+
+        except ConnectionError as e:
+            error_messages.append(
+                PEP_PAGE_LOAD_ERROR.format(url=pep_link, error=e)
+            )
+
         except (ParserFindTagException, AttributeError) as e:
             error_messages.append(
-                'Не удалось извлечь статус на странице: '
-                f'{pep_link}\nОшибка: {e}'
+                PEP_STATUS_EXTRACTION_ERROR.format(url=pep_link, error=e)
             )
-            continue
-        status_sum[status] += 1
 
     if error_messages:
         logging.warning('\n'.join(error_messages))
 
-    total_peps = sum(status_sum.values())
-
     return [
         ('Статус', 'Количество'),
-        *((status, count) for status, count in status_sum.items()),
-        ('Всего', total_peps),
+        *status_sum.items(),
+        ('Всего', sum(status_sum.values())),
     ]
 
 
