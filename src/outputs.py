@@ -43,7 +43,7 @@ def file_output(results, cli_args):
 OUTPUT_HANDLERS = {
     OUTPUT_PRETTY: pretty_output,
     OUTPUT_FILE: file_output,
-    None: default_output,
+    None: default_output, 
 }
 
 

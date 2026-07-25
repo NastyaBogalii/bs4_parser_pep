@@ -42,29 +42,29 @@ PEP_STATUS_EXTRACTION_ERROR = (
 
 def whats_new(session):
     """Парсер информации из статей о нововведениях в Python."""
-    whats_new_url = urljoin(MAIN_DOC_URL, "whatsnew/")
+    whats_new_url = urljoin(MAIN_DOC_URL, 'whatsnew/')
     soup = get_soup(session, whats_new_url)
 
     a_tags = soup.select(
-        "#what-s-new-in-python > div.toctree-wrapper > ul > li.toctree-l1 > a"
+        '#what-s-new-in-python > div.toctree-wrapper > ul > li.toctree-l1 > a'
     )
 
-    results = [("Ссылка на статью", "Заголовок", "Редактор, автор")]
+    results = [('Ссылка на статью', 'Заголовок', 'Редактор, автор')]
     warnings_buffer = []
     errors_buffer = []
 
-    for a_tag in tqdm(a_tags, desc="Обработка версий"):
-        if not a_tag or "href" not in a_tag.attrs:
+    for a_tag in tqdm(a_tags, desc='Обработка версий'):
+        if not a_tag or 'href' not in a_tag.attrs:
             warnings_buffer.append(SECTION_NO_A_TAG.format(str(a_tag)))
             continue
 
-        version_link = urljoin(whats_new_url, a_tag["href"])
+        version_link = urljoin(whats_new_url, a_tag['href'])
 
         try:
             page_soup = get_soup(session, version_link)
-            h1 = find_tag(page_soup, "h1")
-            dl = find_tag(page_soup, "dl")
-            dl_text = dl.get_text(separator=" ", strip=True)
+            h1 = find_tag(page_soup, 'h1')
+            dl = find_tag(page_soup, 'dl')
+            dl_text = dl.get_text(separator=' ', strip=True)
 
             results.append((
                 version_link,
@@ -145,25 +145,28 @@ def download(session):
 
 def pep(session):
     """Парсер информации из списка PEP и подсчёт статусов."""
-    soup = get_soup(session, PEP_URL)
-
-    pep_table = find_tag(soup, "section", attrs={"id": "numerical-index"})
-    pep_table_data = find_tag(pep_table, "tbody")
-    pep_tags = pep_table_data.find_all("tr")
+    soup = get_soup(session, PEP_URL) 
+ 
+    section_tag = find_tag(soup, 'section', attrs={'id': 'index-by-category'}) 
+    all_tbody_tags = section_tag.find_all('tbody') 
+ 
+    tr_tags = [] 
+    for tbody in all_tbody_tags: 
+        tr_tags.extend(tbody.find_all('tr')) 
 
     status_sum = defaultdict(int)
     error_messages = []
 
-    for pep_tag in tqdm(pep_tags, desc="Обработка PEP"):
-        a_tag = find_tag(pep_tag, "a")
-        href = a_tag["href"]
+    for pep_tag in tqdm(tr_tags, desc='Обработка PEP'):
+        a_tag = find_tag(pep_tag, 'a')
+        href = a_tag['href']
         pep_link = urljoin(PEP_URL, href)
 
         try:
             soup_pep = get_soup(session, pep_link)
 
             description = find_tag(
-                soup_pep, "dl", attrs={"class": "rfc2822 field-list simple"}
+                soup_pep, 'dl', attrs={"class": "rfc2822 field-list simple"}
             )
             td = description.find(string="Status")
             status = td.find_parent().find_next_sibling().text.strip()
