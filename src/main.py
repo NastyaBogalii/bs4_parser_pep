@@ -145,14 +145,14 @@ def download(session):
 
 def pep(session):
     """Парсер информации из списка PEP и подсчёт статусов."""
-    soup = get_soup(session, PEP_URL) 
- 
-    section_tag = find_tag(soup, 'section', attrs={'id': 'index-by-category'}) 
-    all_tbody_tags = section_tag.find_all('tbody') 
- 
-    tr_tags = [] 
-    for tbody in all_tbody_tags: 
-        tr_tags.extend(tbody.find_all('tr')) 
+    soup = get_soup(session, PEP_URL)
+
+    section_tag = find_tag(soup, 'section', attrs={'id': 'index-by-category'})
+    all_tbody_tags = section_tag.find_all('tbody')
+
+    tr_tags = []
+    for tbody in all_tbody_tags:
+        tr_tags.extend(tbody.find_all('tr'))
 
     status_sum = defaultdict(int)
     error_messages = []
