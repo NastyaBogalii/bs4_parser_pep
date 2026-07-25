@@ -40,10 +40,10 @@ def file_output(results, cli_args):
     logging.info(FILE_SAVED_LOG.format(path=file_path))
 
 
-OUTPUT_HANDLERS = { 
-    OUTPUT_PRETTY: pretty_output, 
-    OUTPUT_FILE: file_output, 
-    None: default_output, 
+OUTPUT_HANDLERS = {
+    OUTPUT_PRETTY: pretty_output,
+    OUTPUT_FILE: file_output,
+    None: default_output,
 }
 
 
