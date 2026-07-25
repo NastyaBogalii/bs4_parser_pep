@@ -100,8 +100,8 @@ def latest_versions(session):
         if 'All versions' in ul.text:
             found_ul = ul
             break
-        else:
-            raise StructureError(ALL_VERSIONS_UL_NOT_FOUND)
+    else:
+        raise StructureError(ALL_VERSIONS_UL_NOT_FOUND)
 
     a_tags = found_ul.find_all('a')
 
